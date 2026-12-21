@@ -5,20 +5,36 @@
 <body>
 <h1>Origin PoC test page</h1>
 <p>Researcher-controlled origin for a Puter bug bounty proof of concept (handle fajarmalik755).</p>
-<button id="tok">Get app token</button>
-<button id="fb">Send feedback</button>
+<p>Step 1 (account A): <button id="create">Sign in + create app for this origin</button></p>
+<p>Step 2 (account B): <button id="tok">Sign in + get app token</button></p>
+<p>Step 3 (account B): <button id="fb">Send feedback</button></p>
 <pre id="out"></pre>
 <script>
 const out = document.getElementById('out');
+const show = (label, v) => { out.textContent = label + '\n' + (typeof v === 'string' ? v : JSON.stringify(v, null, 2)); };
+document.getElementById('create').onclick = async () => {
+  try {
+    await puter.auth.signIn();
+    const me = await puter.auth.whoami();
+    const app = await puter.apps.create({
+      name: 'puter-origin-poc-a',
+      indexURL: 'https://fajarmalik755.github.io/puter-origin/',
+      title: 'Victim Clone Marker',
+      feedbackEnabled: true,
+    });
+    show('Signed in as ' + me.username + ' — app created:', app);
+  } catch (e) { show('error', e && e.message ? e.message : e); }
+};
 document.getElementById('tok').onclick = async () => {
   try {
     await puter.auth.signIn();
     const who = await puter.auth.whoami();
-    out.textContent = JSON.stringify(who, null, 2);
-  } catch (e) { out.textContent = 'error: ' + JSON.stringify(e); }
+    show('whoami:', who);
+  } catch (e) { show('error', e && e.message ? e.message : e); }
 };
 document.getElementById('fb').onclick = async () => {
-  try { await puter.ui.showFeedbackDialog(); } catch (e) { out.textContent = 'error: ' + JSON.stringify(e); }
+  try { await puter.ui.showFeedbackDialog(); show('feedback dialog closed', 'check email of account A'); }
+  catch (e) { show('error', e && e.message ? e.message : e); }
 };
 </script>
 </body>
