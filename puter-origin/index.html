@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Origin PoC test page</title>
+<script src="https://js.puter.com/v2/"></script></head>
+<body>
+<h1>Origin PoC test page</h1>
+<p>Researcher-controlled origin for a Puter bug bounty proof of concept (handle fajarmalik755).</p>
+<button id="tok">Get app token</button>
+<button id="fb">Send feedback</button>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById('out');
+document.getElementById('tok').onclick = async () => {
+  try {
+    await puter.auth.signIn();
+    const who = await puter.auth.whoami();
+    out.textContent = JSON.stringify(who, null, 2);
+  } catch (e) { out.textContent = 'error: ' + JSON.stringify(e); }
+};
+document.getElementById('fb').onclick = async () => {
+  try { await puter.ui.showFeedbackDialog(); } catch (e) { out.textContent = 'error: ' + JSON.stringify(e); }
+};
+</script>
+</body>
+</html>
